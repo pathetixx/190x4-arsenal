@@ -1,0 +1,30 @@
+name: Screenshot
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: Also press Install and capture the running state
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  shot:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build
+        run: dotnet build app/Arsenal.csproj -c Release -nologo
+      - name: Screenshot
+        shell: powershell
+        run: |
+          $run = '${{ inputs.run }}' -eq 'true'
+          & ./tools/screenshot.ps1 -Exe app/bin/Release/190x4-Arsenal.exe -Out shots -Run:$run
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
