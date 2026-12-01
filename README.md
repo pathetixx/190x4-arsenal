@@ -4,6 +4,8 @@
 
 Скачать: https://direct.190x4.pw/arsenal/190x4-Arsenal.exe
 
+![190x4 Arsenal](docs/screenshot.png)
+
 ## Что ставит
 
 | Программа | Как ставится | Откуда |

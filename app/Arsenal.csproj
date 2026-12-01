@@ -6,7 +6,7 @@
     <LangVersion>7.3</LangVersion>
     <AssemblyName>190x4-Arsenal</AssemblyName>
     <RootNamespace>Arsenal</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>190x4 Arsenal</Product>
     <Company>190x4</Company>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
