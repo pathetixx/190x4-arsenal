@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -40,14 +41,26 @@ namespace Arsenal
             try { if (Directory.Exists(Downloads)) Directory.Delete(Downloads, true); } catch (Exception) { }
             Directory.CreateDirectory(Downloads);
             foreach (var r in jobs) Set(r, RowState.Queued, "В очереди");
-            var gate = new SemaphoreSlim(2);
-            var files = jobs.ToDictionary(r => r, r => Task.Run(() => Fetch(r, gate)));
+            // Two download workers take rows strictly in list order. Continuations run asynchronously,
+            // so an install never blocks the worker that finished its download.
+            var queue = new ConcurrentQueue<Row>(jobs);
+            var files = jobs.ToDictionary(r => r, r => new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously));
+            for (var i = 0; i < 2; i++)
+                new Thread(() =>
+                {
+                    Row next;
+                    while (queue.TryDequeue(out next))
+                    {
+                        try { files[next].SetResult(Fetch(next)); }
+                        catch (Exception e) { files[next].SetException(e); }
+                    }
+                }) { IsBackground = true, Name = "download" }.Start();
             var installed = new HashSet<string>();
             foreach (var r in jobs)
             {
                 if (Cancel) break;
                 string file;
-                try { file = await files[r].ConfigureAwait(false); }
+                try { file = await files[r].Task.ConfigureAwait(false); }
                 catch (Exception e) { Fail(r, e); continue; }
                 var missing = r.App.Requires
                     .Select(id => catalog.Find(id))
@@ -70,41 +83,36 @@ namespace Arsenal
                 Set(r, RowState.Skipped, "Остановлено");
         }
 
-        static string Fetch(Row r, SemaphoreSlim gate)
+        static string Fetch(Row r)
         {
-            gate.Wait();
-            try
+            var app = r.App;
+            var dir = Path.Combine(Downloads, app.Id);
+            Directory.CreateDirectory(dir);
+            var file = Path.Combine(dir, app.FileName);
+            Exception last = null;
+            foreach (var url in app.Urls)
             {
-                var app = r.App;
-                var dir = Path.Combine(Downloads, app.Id);
-                Directory.CreateDirectory(dir);
-                var file = Path.Combine(dir, app.FileName);
-                Exception last = null;
-                foreach (var url in app.Urls)
+                if (Cancel) throw new OperationCanceledException();
+                try
                 {
-                    if (Cancel) throw new OperationCanceledException();
-                    try
-                    {
-                        r.Percent = 0;
-                        Set(r, RowState.Downloading, "Скачиваю");
-                        Download(url, file, app.Size, r);
-                        Set(r, RowState.Verifying, "Проверяю файл");
-                        Verify(app, file);
-                        Set(r, RowState.Ready, "Скачано, жду очереди");
-                        Log.Write(app.Id + ": downloaded from " + url);
-                        return file;
-                    }
-                    catch (OperationCanceledException) { throw; }
-                    catch (Exception e)
-                    {
-                        last = e;
-                        Log.Write(app.Id + ": " + url + ": " + e.Message);
-                        TryDelete(file);
-                    }
+                    r.Percent = 0;
+                    Set(r, RowState.Downloading, "Скачиваю");
+                    Download(url, file, app.Size, r);
+                    Set(r, RowState.Verifying, "Проверяю файл");
+                    Verify(app, file);
+                    Set(r, RowState.Ready, "Скачано, жду очереди");
+                    Log.Write(app.Id + ": downloaded from " + url);
+                    return file;
                 }
-                throw new IOException("не скачалось" + (last != null ? ": " + last.Message : ""));
+                catch (OperationCanceledException) { throw; }
+                catch (Exception e)
+                {
+                    last = e;
+                    Log.Write(app.Id + ": " + url + ": " + e.Message);
+                    TryDelete(file);
+                }
             }
-            finally { gate.Release(); }
+            throw new IOException("не скачалось" + (last != null ? ": " + last.Message : ""));
         }
 
         static void Download(string url, string file, long expected, Row r)

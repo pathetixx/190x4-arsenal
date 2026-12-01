@@ -471,7 +471,7 @@ namespace Arsenal
 
         void PaintGroup(Graphics g, float y, string name)
         {
-            var label = name.ToUpper(Ru);
+            var label = name.ToUpper(Ru).Replace("190X4", "190x4");
             var r = R(34, y + 6, W - 68, GroupH - 8);
             Draw(g, label, fGroup, Faint, r);
             var w = g.MeasureString(label, fGroup).Width;
