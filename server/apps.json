@@ -1,0 +1,110 @@
+{
+  "apps": [
+    {
+      "id": "steam",
+      "name": "Steam",
+      "group": "Нужны для программ 190x4",
+      "description": "Магазин и библиотека игр. Нужен для темы Bloodmoon.",
+      "icon": "steam.png",
+      "mode": "silent",
+      "args": "/S",
+      "publisher": "Valve",
+      "detect": { "uninstall": "Steam" },
+      "source": {
+        "type": "url",
+        "url": "https://cdn.akamai.steamstatic.com/client/installer/SteamSetup.exe",
+        "file": "SteamSetup.exe"
+      }
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "group": "Нужны для программ 190x4",
+      "description": "Голосовой чат и мессенджер. Нужен для Discord Kit.",
+      "icon": "discord.png",
+      "mode": "silent",
+      "args": "",
+      "publisher": "Discord",
+      "detect": { "uninstall": "Discord" },
+      "wait": {
+        "path": "%LOCALAPPDATA%\\Discord\\app-*\\modules\\discord_desktop_core-*\\discord_desktop_core\\index.js",
+        "seconds": 300,
+        "status": "Жду, пока Discord обновится"
+      },
+      "source": {
+        "type": "url",
+        "url": "https://discord.com/api/downloads/distributions/app/installers/latest?channel=stable&platform=win&arch=x64",
+        "file": "DiscordSetup.exe"
+      }
+    },
+    {
+      "id": "ninety",
+      "name": "Ninety",
+      "group": "Программы 190x4",
+      "description": "VPN-клиент: подписки, обход блокировок и свои правила для сайтов.",
+      "icon": "ninety.png",
+      "mode": "silent",
+      "args": "/S",
+      "detect": { "uninstall": "Ninety" },
+      "source": { "type": "github", "repo": "pathetixx/190x4-Ninety", "asset": "^Ninety_.+_x64-setup\\.exe$" }
+    },
+    {
+      "id": "desktop",
+      "name": "190x4 Desktop",
+      "group": "Программы 190x4",
+      "description": "Своя оболочка Windows: рабочий стол, док и файловый менеджер.",
+      "icon": "desktop.png",
+      "mode": "silent",
+      "args": "/S",
+      "detect": { "uninstall": "190x4 Desktop" },
+      "source": { "type": "mirror", "manifest": "/var/www/html/updates/desktop/latest.json" }
+    },
+    {
+      "id": "tg190x4",
+      "name": "TG 190x4 Edition",
+      "group": "Программы 190x4",
+      "description": "Telegram для компьютера в стиле 190x4.",
+      "icon": "tg190x4.png",
+      "mode": "silent",
+      "args": "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP-",
+      "detect": { "uninstall": "TG 190x4 EDITION" },
+      "source": { "type": "github", "repo": "pathetixx/tg-190x4-edition", "asset": "^TG190x4-setup-x64-.+\\.exe$" }
+    },
+    {
+      "id": "discord-kit",
+      "name": "190x4 Discord Kit",
+      "group": "Программы 190x4",
+      "description": "BetterDiscord, тема 190x4 и плагины для Discord.",
+      "icon": "discord-kit.png",
+      "mode": "window",
+      "requires": ["discord"],
+      "detect": { "uninstall": "190x4 Discord Kit" },
+      "source": { "type": "github", "repo": "pathetixx/190x4-discord-kit", "asset": "_x64-setup\\.exe$" }
+    },
+    {
+      "id": "bloodmoon",
+      "name": "190x4 Bloodmoon",
+      "group": "Программы 190x4",
+      "description": "Тема для Steam: чёрная бумага, тушь и багровый серп.",
+      "icon": "bloodmoon.png",
+      "mode": "window",
+      "requires": ["steam"],
+      "detect": { "uninstall": "190x4 Bloodmoon" },
+      "source": {
+        "type": "mirror",
+        "manifest": "/var/www/html/updates/bloodmoon/latest.json",
+        "fallback": "https://github.com/pathetixx/190x4-steam-theme/releases/download/bloodmoon-v{version}/190x4-Bloodmoon-Setup.exe"
+      }
+    },
+    {
+      "id": "pc-control",
+      "name": "PC Control",
+      "group": "Программы 190x4",
+      "description": "Управление этим ПК из Telegram-бота. Спросит твой Telegram ID.",
+      "icon": "pc-control.png",
+      "mode": "window",
+      "detect": { "file": "%LOCALAPPDATA%\\190x4\\PCControl\\PCControlAgent.exe" },
+      "source": { "type": "github", "repo": "pathetixx/190x4-pc-control", "asset": "^PCControl-Setup\\.exe$" }
+    }
+  ]
+}

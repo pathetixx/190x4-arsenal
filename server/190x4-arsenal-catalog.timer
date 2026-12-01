@@ -1,0 +1,9 @@
+[Unit]
+Description=190x4 Arsenal: refresh the catalog every 10 minutes
+
+[Timer]
+OnBootSec=4min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

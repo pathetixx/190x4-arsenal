@@ -1,0 +1,11 @@
+[Unit]
+Description=190x4 Arsenal: catalog and installer mirror
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+Environment=HOME=/root
+ExecStart=/usr/local/sbin/190x4-arsenal-catalog
